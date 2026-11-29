@@ -22,8 +22,8 @@ const ROOT  = join(__dir, '..');
 const POSTS = join(ROOT, 'public', 'posts');
 const INDEX = join(POSTS, 'index.json');
 
-const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
-if (!ANTHROPIC_KEY) { console.error('ANTHROPIC_API_KEY not set'); process.exit(1); }
+const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
+if (!DEEPSEEK_KEY) { console.error('DEEPSEEK_API_KEY not set'); process.exit(1); }
 
 // ── Topic pool ───────────────────────────────────────────────────────────────
 // Rotated daily by index (day-of-year mod pool size).
@@ -167,30 +167,32 @@ async function analyseCompetitorPage(url) {
   }
 }
 
-// ── Claude (Anthropic) call ───────────────────────────────────────────────────
+// ── DeepSeek call ─────────────────────────────────────────────────────────────
 
-async function callClaude(systemPrompt, userPrompt) {
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+async function callDeepSeek(systemPrompt, userPrompt) {
+  const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
     method: 'POST',
     signal: AbortSignal.timeout(90000),
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_KEY,
-      'anthropic-version': '2023-06-01',
+      'Authorization': `Bearer ${DEEPSEEK_KEY}`,
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: 'deepseek-chat',
+      temperature: 0.7,
       max_tokens: 4096,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: userPrompt }],
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user',   content: userPrompt   },
+      ],
     }),
   });
   if (!response.ok) {
     const err = await response.text();
-    throw new Error(`Anthropic API error ${response.status}: ${err}`);
+    throw new Error(`DeepSeek API error ${response.status}: ${err}`);
   }
   const data = await response.json();
-  return data.content[0].text.trim();
+  return data.choices[0].message.content.trim();
 }
 
 // ── Build the full article ────────────────────────────────────────────────────
@@ -295,7 +297,7 @@ OUTPUT — respond with this exact JSON structure:
   }
 }`;
 
-  const raw = await callClaude(systemPrompt, userPrompt);
+  const raw = await callDeepSeek(systemPrompt, userPrompt);
 
   // Strip any accidental markdown fences
   const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/,'').trim();
@@ -340,7 +342,7 @@ async function main() {
   console.log(`   Analysed ${analysed.length} competitor pages`);
   analysed.forEach(c => console.log(`   - ${c.url} (~${c.wordCount} words)`));
 
-  console.log('🤖 Generating post with Claude…');
+  console.log('🤖 Generating post with DeepSeek…');
   const post = await generatePost(topic, autocomplete, competitorData);
   console.log(`   Title: ${post.title}`);
   console.log(`   Slug:  ${post.slug}`);

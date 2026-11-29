@@ -36,7 +36,7 @@ jobs:
       - name: Generate blog post
         id: post
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: node scripts/generate-blog-post.mjs
 
       - name: Generate social cards
