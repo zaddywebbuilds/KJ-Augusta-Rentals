@@ -1,4 +1,4 @@
-name: Daily Blog Post
+﻿name: Daily Blog Post
 
 on:
   # 7 AM Eastern = 12:00 UTC (UTC-5 EST / UTC-4 EDT — use 11 for summer)
@@ -36,7 +36,7 @@ jobs:
       - name: Generate blog post
         id: post
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/generate-blog-post.mjs
 
       - name: Generate social cards
