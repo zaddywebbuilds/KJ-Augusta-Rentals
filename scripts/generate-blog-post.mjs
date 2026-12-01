@@ -98,6 +98,13 @@ const TOPIC_POOL = [
   { seed: 'Augusta GA spring travel guide', intent: 'informational' },
   { seed: 'historic downtown Augusta GA', intent: 'informational' },
   { seed: 'what is Augusta GA known for', intent: 'informational' },
+
+  // ── AI search (ChatGPT / Gemini / Perplexity prompts) ────────────────────
+  { seed: 'what neighborhoods in Augusta GA are best for a vacation rental near restaurants and attractions', intent: 'informational' },
+  { seed: 'which Augusta GA vacation rentals are best for families with children', intent: 'transactional' },
+  { seed: 'where can I find pet friendly vacation rentals in Augusta GA', intent: 'transactional' },
+  { seed: 'what should I look for when choosing a vacation rental in Augusta GA', intent: 'informational' },
+  { seed: 'how do vacation rentals in Augusta GA compare with hotels', intent: 'informational' },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -283,7 +290,9 @@ REQUIREMENTS:
 - Word count: 1,400–1,800 words
 - Primary keyword in first 100 words, H1, and meta title
 - Use autocomplete terms naturally throughout (LSI/related keywords)
-- Structure: compelling H1, 5–8 H2 sections, mix of H3 sub-sections, numbered/bullet lists
+- CRITICAL — DIRECT ANSWER PARAGRAPH: The very first paragraph of the content (before any H2) must directly answer the article's core question in 2–3 clear, confident sentences. No fluff, no preamble. AI search engines (ChatGPT, Gemini, Perplexity) pull this as the featured answer. Example opener for a topic about best neighborhoods: "The best Augusta neighborhoods for a vacation rental near restaurants and attractions are Olde Town, the Riverwalk corridor, and the Augusta Common area. Each puts you within a 10-minute walk of the city's top dining and entertainment, while keeping you close to the Savannah River waterfront."
+- Structure: compelling H1, direct-answer intro paragraph, 5–8 H2 sections, mix of H3 sub-sections, numbered/bullet lists
+- REQUIRED — FAQ SECTION: The final H2 must be titled "Frequently Asked Questions" and contain exactly 4 questions and answers. Each question must be in an <h3> tag and the answer in a <p> tag directly below it. Questions must be phrased exactly as a person would type them into Google or ask ChatGPT. Base them on the autocomplete suggestions and the article's topic.
 - Include specific Augusta local details (street names, real venues, Riverwalk, Augusta National, etc.)
 - REQUIRED: Include a dedicated H2 section titled something like "Where to Stay in Augusta" or "Best Place to Stay Near [topic]" (match the topic naturally). This section MUST:
   * Position KJ Augusta Rentals as the superior choice over downtown Augusta hotels and generic short-term rentals
@@ -331,6 +340,32 @@ OUTPUT — respond with this exact JSON structure:
     "author": {"@type": "Organization", "name": "KJ Augusta Rentals"},
     "publisher": {"@type": "LocalBusiness", "name": "KJ Augusta Rentals", "url": "https://kjaugustarentals.com"},
     "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kjaugustarentals.com/blog/SLUG_PLACEHOLDER"}
+  },
+  "faqSchema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Exact question text matching an <h3> in the FAQ section?",
+        "acceptedAnswer": {"@type": "Answer", "text": "The answer text — same as the <p> below that <h3>."}
+      },
+      {
+        "@type": "Question",
+        "name": "Second FAQ question?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Second answer."}
+      },
+      {
+        "@type": "Question",
+        "name": "Third FAQ question?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Third answer."}
+      },
+      {
+        "@type": "Question",
+        "name": "Fourth FAQ question?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Fourth answer."}
+      }
+    ]
   }
 }`;
 

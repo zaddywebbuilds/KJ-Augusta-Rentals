@@ -16,6 +16,7 @@ interface BlogPost {
   keywords: string[];
   readingMinutes: number;
   schema: Record<string, unknown>;
+  faqSchema?: Record<string, unknown>;
 }
 
 interface PostSummary {
@@ -33,6 +34,16 @@ export default function BlogPostPage() {
   const [related, setRelated] = useState<PostSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!post?.faqSchema) return;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'faq-schema';
+    script.textContent = JSON.stringify(post.faqSchema);
+    document.head.appendChild(script);
+    return () => { document.getElementById('faq-schema')?.remove(); };
+  }, [post?.faqSchema]);
 
   useEffect(() => {
     if (!slug) return;
