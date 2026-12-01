@@ -31,36 +31,73 @@ if (!DEEPSEEK_KEY) { console.error('DEEPSEEK_API_KEY not set'); process.exit(1);
 // intent: 'informational' | 'transactional' | 'navigational'
 
 const TOPIC_POOL = [
-  { seed: 'things to do in Augusta GA', intent: 'informational' },
-  { seed: 'Augusta GA vacation rentals', intent: 'transactional' },
+  // ── Masters Week (highest value — book 3-4 months ahead) ──────────────────
+  { seed: 'vacation rental or hotel for Masters Week Augusta', intent: 'informational' },
+  { seed: 'where to stay Masters Week Augusta', intent: 'transactional' },
+  { seed: 'how far in advance do I book a Masters rental Augusta', intent: 'informational' },
+  { seed: 'augusta hotel vs vacation rental', intent: 'informational' },
   { seed: 'Masters Week Augusta accommodation', intent: 'transactional' },
-  { seed: 'Savannah River activities Augusta', intent: 'informational' },
-  { seed: 'best restaurants Augusta GA', intent: 'informational' },
-  { seed: 'Augusta National Golf Club visitor guide', intent: 'informational' },
-  { seed: 'waterfront vacation rental Augusta Georgia', intent: 'transactional' },
+  { seed: 'plan a Masters Week trip Augusta', intent: 'informational' },
+  { seed: 'rent a house for Masters Week Augusta', intent: 'transactional' },
+  { seed: 'Masters Tournament Augusta where to stay', intent: 'transactional' },
+  { seed: 'Augusta National rental house', intent: 'transactional' },
+
+  // ── Large groups & reunions ───────────────────────────────────────────────
+  { seed: 'where can a large group stay together in Augusta GA', intent: 'transactional' },
+  { seed: 'best vacation rental for a family reunion in Augusta', intent: 'transactional' },
+  { seed: 'reunion rental Augusta GA', intent: 'transactional' },
+  { seed: 'Augusta rental for large groups', intent: 'transactional' },
+  { seed: '16 person vacation rental Georgia', intent: 'transactional' },
+  { seed: 'large group lodging Augusta GA', intent: 'transactional' },
+  { seed: 'where should a family of 10 stay in Augusta', intent: 'transactional' },
+
+  // ── Property-specific features ────────────────────────────────────────────
+  { seed: 'which Augusta vacation rentals have a private pool', intent: 'transactional' },
+  { seed: 'augusta vacation rental with pool', intent: 'transactional' },
+  { seed: 'saltwater pool rental Georgia', intent: 'transactional' },
+  { seed: 'vacation rental with private dock Georgia', intent: 'transactional' },
+  { seed: 'riverfront vacation rental Augusta GA', intent: 'transactional' },
+  { seed: 'what are the best riverfront vacation rentals near Augusta', intent: 'transactional' },
+  { seed: 'augusta waterfront rental', intent: 'transactional' },
+  { seed: 'average cost of a weekly vacation rental in Augusta GA', intent: 'informational' },
+
+  // ── Extended & remote stays ───────────────────────────────────────────────
+  { seed: 'remote work rental Augusta GA', intent: 'transactional' },
+  { seed: 'best place for remote workers to stay in Augusta', intent: 'informational' },
+  { seed: 'long term vacation rental Augusta GA', intent: 'transactional' },
+  { seed: 'where can I rent a house in Augusta for two weeks', intent: 'transactional' },
+
+  // ── Family & kid-friendly ─────────────────────────────────────────────────
+  { seed: 'Augusta Georgia family vacation guide', intent: 'informational' },
+  { seed: 'is Augusta GA a good family vacation destination', intent: 'informational' },
+  { seed: 'kid friendly things to do Augusta GA', intent: 'informational' },
+  { seed: 'family friendly Augusta GA', intent: 'informational' },
+
+  // ── Activities & local guides ─────────────────────────────────────────────
+  { seed: 'things to do in Augusta GA', intent: 'informational' },
   { seed: 'what to do in Augusta GA with family', intent: 'informational' },
-  { seed: 'Augusta GA weekend getaway', intent: 'transactional' },
+  { seed: 'what are the best things to do in Augusta GA on a weekend', intent: 'informational' },
+  { seed: 'Augusta GA outdoor activities', intent: 'informational' },
   { seed: 'Savannah River kayaking Augusta GA', intent: 'informational' },
-  { seed: 'Masters Tournament ticket tips Augusta', intent: 'informational' },
-  { seed: 'private pool vacation rental Augusta GA', intent: 'transactional' },
-  { seed: 'Augusta GA local guide', intent: 'informational' },
-  { seed: 'golf vacation Augusta Georgia', intent: 'transactional' },
-  { seed: 'large group rental Augusta GA', intent: 'transactional' },
+  { seed: 'can you kayak the Savannah River in Augusta', intent: 'informational' },
+  { seed: 'Augusta GA fishing spots Savannah River', intent: 'informational' },
+  { seed: 'Riverwalk Augusta GA guide', intent: 'informational' },
+  { seed: 'best restaurants Augusta GA', intent: 'informational' },
+  { seed: 'Augusta GA nightlife and dining', intent: 'informational' },
+  { seed: 'Augusta GA events calendar', intent: 'informational' },
+  { seed: 'best time to visit Augusta GA', intent: 'informational' },
+
+  // ── Niche occasions ───────────────────────────────────────────────────────
   { seed: 'bachelorette party Augusta Georgia', intent: 'transactional' },
   { seed: 'corporate retreat Augusta GA', intent: 'transactional' },
-  { seed: 'historic downtown Augusta GA', intent: 'informational' },
-  { seed: 'Riverwalk Augusta GA guide', intent: 'informational' },
-  { seed: 'Augusta GA spring travel guide', intent: 'informational' },
-  { seed: 'best neighbourhoods in Augusta GA', intent: 'informational' },
-  { seed: 'pet friendly vacation rental Augusta', intent: 'transactional' },
-  { seed: 'Augusta GA fishing spots', intent: 'informational' },
-  { seed: 'plan a Masters Week trip Augusta', intent: 'informational' },
-  { seed: 'what is Augusta GA known for', intent: 'informational' },
-  { seed: 'Augusta GA outdoor activities', intent: 'informational' },
-  { seed: 'rent a house for Masters Week', intent: 'transactional' },
-  { seed: 'Augusta GA nightlife and dining', intent: 'informational' },
-  { seed: 'scenic drives near Augusta Georgia', intent: 'informational' },
+  { seed: 'golf vacation Augusta Georgia', intent: 'transactional' },
+  { seed: 'pet friendly vacation rental Augusta GA', intent: 'transactional' },
+  { seed: 'Augusta GA weekend getaway', intent: 'transactional' },
   { seed: 'South Carolina day trips from Augusta', intent: 'informational' },
+  { seed: 'scenic drives near Augusta Georgia', intent: 'informational' },
+  { seed: 'Augusta GA spring travel guide', intent: 'informational' },
+  { seed: 'historic downtown Augusta GA', intent: 'informational' },
+  { seed: 'what is Augusta GA known for', intent: 'informational' },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
