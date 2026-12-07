@@ -25,6 +25,8 @@ const INDEX = join(POSTS, 'index.json');
 const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
 if (!DEEPSEEK_KEY) { console.error('DEEPSEEK_API_KEY not set'); process.exit(1); }
 
+const SITEMAP = join(ROOT, 'public', 'sitemap.xml');
+
 // ── Topic pool ───────────────────────────────────────────────────────────────
 // Rotated daily by index (day-of-year mod pool size).
 // Each entry = { seed, intent, internalSlug }
@@ -438,6 +440,21 @@ async function main() {
   existingIndex.unshift(summary);
   writeFileSync(INDEX, JSON.stringify(existingIndex, null, 2), 'utf8');
   console.log(`📋 Index updated (${existingIndex.length} total posts)`);
+
+  // Update sitemap — insert new blog post URL after the /blog index entry
+  try {
+    let sitemap = readFileSync(SITEMAP, 'utf8');
+    const newEntry = `  <url>\n    <loc>https://kjaugustarentals.com/blog/${post.slug}</loc>\n    <lastmod>${todayISO()}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`;
+    // Insert after the /blog index <url> block
+    sitemap = sitemap.replace(
+      /(<loc>https:\/\/kjaugustarentals\.com\/blog<\/loc>[\s\S]*?<\/url>)/,
+      `$1\n${newEntry}`
+    );
+    writeFileSync(SITEMAP, sitemap, 'utf8');
+    console.log(`🗺  Sitemap updated with /blog/${post.slug}`);
+  } catch (e) {
+    console.warn('⚠️  Sitemap update failed (non-fatal):', e.message);
+  }
 
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `slug=${post.slug}\n`);
