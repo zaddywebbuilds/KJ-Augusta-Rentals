@@ -99,6 +99,62 @@ const TOPIC_POOL = [
   { slug: 'pet-friendly-vacation-rentals-augusta-ga', seed: 'pet friendly vacation rentals Augusta GA', intent: 'transactional' },
   { slug: 'birthday-weekend-augusta-ga', seed: 'birthday weekend ideas Augusta GA for a group', intent: 'transactional' },
   { slug: 'anniversary-getaway-augusta-ga', seed: 'romantic anniversary getaway Augusta GA', intent: 'transactional' },
+  { slug: 'girls-weekend-augusta-ga', seed: 'girls weekend trip Augusta GA', intent: 'transactional' },
+  { slug: 'bachelor-party-augusta-ga', seed: 'bachelor party Augusta GA', intent: 'transactional' },
+  { slug: 'wedding-guest-lodging-augusta-ga', seed: 'where to stay for a wedding in Augusta GA as a group', intent: 'transactional' },
+  { slug: 'church-group-retreat-augusta-ga', seed: 'church or youth group retreat house near Augusta GA', intent: 'transactional' },
+
+  // ── Masters Week, practical angles (link to /masters/) ────────────────────
+  { slug: 'what-to-wear-to-the-masters', seed: 'what to wear to the Masters golf tournament', intent: 'informational' },
+  { slug: 'masters-bag-policy-what-to-bring', seed: 'what can you bring to the Masters', intent: 'informational' },
+  { slug: 'masters-par-3-contest-guide', seed: 'Masters Par 3 Contest guide', intent: 'informational' },
+  { slug: 'masters-week-parking-and-traffic', seed: 'Masters parking and traffic tips', intent: 'informational' },
+  { slug: 'masters-week-restaurants-reservations', seed: 'best restaurants during Masters week Augusta', intent: 'informational' },
+  { slug: 'masters-week-rental-prices', seed: 'how much does a Masters week rental cost', intent: 'informational' },
+  { slug: 'masters-week-corporate-housing', seed: 'corporate housing for Masters week Augusta', intent: 'transactional' },
+  { slug: 'things-to-do-during-masters-week', seed: 'things to do in Augusta during Masters week besides golf', intent: 'informational' },
+  { slug: 'masters-first-timer-guide', seed: 'first time going to the Masters tips', intent: 'informational' },
+
+  // ── Reasons people come to Augusta ────────────────────────────────────────
+  { slug: 'fort-eisenhower-graduation-lodging', seed: 'where to stay for Fort Eisenhower graduation', intent: 'transactional' },
+  { slug: 'lodging-near-augusta-university-medical-center', seed: 'where to stay near Augusta University Medical Center for family visits', intent: 'transactional' },
+  { slug: 'travel-nurse-housing-augusta-ga', seed: 'travel nurse housing Augusta GA', intent: 'transactional' },
+  { slug: 'ironman-augusta-where-to-stay', seed: 'IRONMAN 70.3 Augusta where to stay', intent: 'transactional' },
+  { slug: 'augusta-university-graduation-weekend', seed: 'Augusta University graduation weekend where to stay', intent: 'transactional' },
+
+  // ── Booking smart ─────────────────────────────────────────────────────────
+  { slug: 'book-direct-vs-airbnb-augusta', seed: 'is it cheaper to book a vacation rental direct than on Airbnb', intent: 'informational' },
+  { slug: 'vacation-rental-hidden-fees', seed: 'vacation rental hidden fees and how to avoid them', intent: 'informational' },
+  { slug: 'vacation-rental-with-kayaks-georgia', seed: 'vacation rental with kayaks included Georgia', intent: 'transactional' },
+
+  // ── More local guides ─────────────────────────────────────────────────────
+  { slug: 'augusta-canal-guide', seed: 'Augusta Canal National Heritage Area boat tour and trail', intent: 'informational' },
+  { slug: 'phinizy-swamp-nature-park-guide', seed: 'Phinizy Swamp Nature Park guide', intent: 'informational' },
+  { slug: 'lake-olmstead-augusta-guide', seed: 'Lake Olmstead Park Augusta', intent: 'informational' },
+  { slug: 'hiking-trails-near-augusta-ga', seed: 'hiking trails near Augusta GA', intent: 'informational' },
+  { slug: 'museums-in-augusta-ga', seed: 'museums in Augusta GA', intent: 'informational' },
+  { slug: 'james-brown-augusta-guide', seed: 'James Brown sites in Augusta GA', intent: 'informational' },
+  { slug: 'augusta-greenjackets-srp-park', seed: 'Augusta GreenJackets game at SRP Park', intent: 'informational' },
+  { slug: 'north-augusta-riverside-village', seed: 'things to do in North Augusta SC Riverside Village', intent: 'informational' },
+  { slug: 'free-things-to-do-augusta-ga', seed: 'free things to do in Augusta GA', intent: 'informational' },
+  { slug: 'rainy-day-things-to-do-augusta-ga', seed: 'rainy day things to do in Augusta GA', intent: 'informational' },
+  { slug: 'best-brunch-augusta-ga', seed: 'best brunch in Augusta GA', intent: 'informational' },
+  { slug: 'best-bbq-augusta-ga', seed: 'best BBQ in Augusta GA', intent: 'informational' },
+  { slug: 'breweries-in-augusta-ga', seed: 'breweries in Augusta GA', intent: 'informational' },
+  { slug: 'wineries-near-augusta-ga', seed: 'wineries near Augusta GA', intent: 'informational' },
+  { slug: 'arts-in-the-heart-festival-augusta', seed: 'Arts in the Heart of Augusta festival', intent: 'informational' },
+  { slug: 'westobou-festival-augusta', seed: 'Westobou Festival Augusta', intent: 'informational' },
+  { slug: 'fourth-of-july-augusta-ga', seed: 'Fourth of July fireworks Augusta GA', intent: 'informational' },
+  { slug: 'new-years-eve-augusta-ga', seed: 'New Years Eve in Augusta GA', intent: 'informational' },
+  { slug: 'summer-in-augusta-ga', seed: 'things to do in Augusta GA in summer', intent: 'informational' },
+  { slug: 'fall-in-augusta-ga', seed: 'things to do in Augusta GA in fall', intent: 'informational' },
+  { slug: 'augusta-regional-airport-guide', seed: 'flying into Augusta Regional Airport AGS', intent: 'informational' },
+
+  // ── Drive-in markets & nearby ─────────────────────────────────────────────
+  { slug: 'weekend-getaway-from-atlanta-augusta', seed: 'weekend getaway from Atlanta to Augusta', intent: 'transactional' },
+  { slug: 'weekend-getaway-from-charlotte-augusta', seed: 'weekend getaway from Charlotte to Augusta GA', intent: 'transactional' },
+  { slug: 'athens-ga-day-trip-from-augusta', seed: 'Athens GA day trip from Augusta', intent: 'informational' },
+  { slug: 'savannah-vs-augusta-ga-vacation', seed: 'Savannah or Augusta GA for a weekend trip', intent: 'informational' },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
