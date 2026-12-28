@@ -13,7 +13,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadPosts } from './blog-posts.mjs';
+import { loadPosts, loadRedirects } from './blog-posts.mjs';
 
 const SITE = 'https://kjaugustarentals.com';
 // The homepage's FAQPage block answers homepage questions. Leaving it in every
@@ -152,4 +152,25 @@ for (const r of routes) {
   console.log(`  200 ${r.path}`);
 }
 
-console.log(`prerender: ${routes.length} routes`);
+// Posts merged into another one. GitHub Pages can't send a 301, but Google
+// treats an immediate meta refresh as a permanent redirect and moves the
+// old URL's signals to the target.
+const redirects = await loadRedirects();
+for (const [from, to] of Object.entries(redirects)) {
+  if (!posts.some(p => p.slug === to)) throw new Error(`prerender: redirect ${from} -> missing post ${to}`);
+  if (posts.some(p => p.slug === from)) throw new Error(`prerender: ${from} is both a post and a redirect`);
+  const url = `${SITE}/blog/${to}/`;
+  const dir = path.join('dist', 'blog', from);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="${url}">
+<meta http-equiv="refresh" content="0; url=${url}">
+<script>location.replace(${JSON.stringify(url)})</script>
+</head><body><p>This guide has moved: <a href="${url}">${url}</a></p></body></html>
+`);
+  console.log(`  301 /blog/${from} -> /blog/${to}/`);
+}
+
+console.log(`prerender: ${routes.length} routes, ${Object.keys(redirects).length} redirects`);

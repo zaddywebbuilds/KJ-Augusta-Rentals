@@ -21,91 +21,84 @@ const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT  = join(__dir, '..');
 const POSTS = join(ROOT, 'public', 'posts');
 const INDEX = join(POSTS, 'index.json');
+const REDIRECTS = join(POSTS, 'redirects.json');
 
 const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
 if (!DEEPSEEK_KEY) { console.error('DEEPSEEK_API_KEY not set'); process.exit(1); }
 
 
 // ── Topic pool ───────────────────────────────────────────────────────────────
-// Rotated daily by index (day-of-year mod pool size).
-// Each entry = { seed, intent, internalSlug }
-// intent: 'informational' | 'transactional' | 'navigational'
+// Each topic owns one URL (slug). A topic whose slug is already published, or
+// was merged into another post (public/posts/redirects.json), is skipped, so
+// the blog never publishes two posts chasing the same search. Near-duplicate
+// seeds used to sit side by side here and produced 3 pet-friendly posts and
+// 4 Masters "where to stay" posts that competed with each other and /masters/.
+//
+// Starting point rotates by day of year; the first unused topic from there wins.
+// When every topic is used the run fails loudly: add new topics below.
+//
+// intent: 'informational' | 'transactional'
 
 const TOPIC_POOL = [
-  // ── Masters Week (highest value — book 3-4 months ahead) ──────────────────
-  { seed: 'vacation rental or hotel for Masters Week Augusta', intent: 'informational' },
-  { seed: 'where to stay Masters Week Augusta', intent: 'transactional' },
-  { seed: 'how far in advance do I book a Masters rental Augusta', intent: 'informational' },
-  { seed: 'augusta hotel vs vacation rental', intent: 'informational' },
-  { seed: 'Masters Week Augusta accommodation', intent: 'transactional' },
-  { seed: 'plan a Masters Week trip Augusta', intent: 'informational' },
-  { seed: 'rent a house for Masters Week Augusta', intent: 'transactional' },
-  { seed: 'Masters Tournament Augusta where to stay', intent: 'transactional' },
-  { seed: 'Augusta National rental house', intent: 'transactional' },
+  // ── Masters Week (support /masters/, don't compete with it) ───────────────
+  { slug: 'where-to-stay-masters-week-augusta', seed: 'where to stay Masters Week Augusta', intent: 'transactional' },
+  { slug: 'rent-a-house-for-masters-week-augusta', seed: 'rent a house for Masters Week Augusta', intent: 'transactional' },
+  { slug: 'how-far-in-advance-book-masters-rental-augusta', seed: 'how far in advance do I book a Masters rental Augusta', intent: 'informational' },
+  { slug: 'plan-masters-week-trip-augusta', seed: 'plan a Masters Week trip Augusta', intent: 'informational' },
+  { slug: 'augusta-national-golf-club-visitor-guide', seed: 'Augusta National Golf Club visitor guide', intent: 'informational' },
+  { slug: 'masters-tickets-guide-augusta', seed: 'how to get Masters tickets', intent: 'informational' },
+  { slug: 'masters-practice-rounds-guide', seed: 'Masters practice round tips', intent: 'informational' },
+
+  // ── Comparing options ─────────────────────────────────────────────────────
+  { slug: 'augusta-hotel-vs-vacation-rental', seed: 'augusta hotel vs vacation rental', intent: 'informational' },
+  { slug: 'what-to-look-for-when-choosing-a-vacation-rental-in-augusta-ga', seed: 'what should I look for when choosing a vacation rental in Augusta GA', intent: 'informational' },
+  { slug: 'average-cost-weekly-vacation-rental-augusta-ga', seed: 'average cost of a weekly vacation rental in Augusta GA', intent: 'informational' },
 
   // ── Large groups & reunions ───────────────────────────────────────────────
-  { seed: 'where can a large group stay together in Augusta GA', intent: 'transactional' },
-  { seed: 'best vacation rental for a family reunion in Augusta', intent: 'transactional' },
-  { seed: 'reunion rental Augusta GA', intent: 'transactional' },
-  { seed: 'Augusta rental for large groups', intent: 'transactional' },
-  { seed: '16 person vacation rental Georgia', intent: 'transactional' },
-  { seed: 'large group lodging Augusta GA', intent: 'transactional' },
-  { seed: 'where should a family of 10 stay in Augusta', intent: 'transactional' },
+  { slug: 'large-group-vacation-rental-augusta-ga', seed: 'where can a large group stay together in Augusta GA', intent: 'transactional' },
+  { slug: 'family-reunion-rental-augusta-ga', seed: 'best vacation rental for a family reunion in Augusta', intent: 'transactional' },
 
-  // ── Property-specific features ────────────────────────────────────────────
-  { seed: 'which Augusta vacation rentals have a private pool', intent: 'transactional' },
-  { seed: 'augusta vacation rental with pool', intent: 'transactional' },
-  { seed: 'saltwater pool rental Georgia', intent: 'transactional' },
-  { seed: 'vacation rental with private dock Georgia', intent: 'transactional' },
-  { seed: 'riverfront vacation rental Augusta GA', intent: 'transactional' },
-  { seed: 'what are the best riverfront vacation rentals near Augusta', intent: 'transactional' },
-  { seed: 'augusta waterfront rental', intent: 'transactional' },
-  { seed: 'average cost of a weekly vacation rental in Augusta GA', intent: 'informational' },
+  // ── Property features ─────────────────────────────────────────────────────
+  { slug: 'augusta-vacation-rental-with-private-pool', seed: 'Augusta vacation rental with private pool', intent: 'transactional' },
+  { slug: 'riverfront-vacation-rental-augusta-ga', seed: 'riverfront vacation rental Augusta GA with private dock', intent: 'transactional' },
 
-  // ── Extended & remote stays ───────────────────────────────────────────────
-  { seed: 'remote work rental Augusta GA', intent: 'transactional' },
-  { seed: 'best place for remote workers to stay in Augusta', intent: 'informational' },
-  { seed: 'long term vacation rental Augusta GA', intent: 'transactional' },
-  { seed: 'where can I rent a house in Augusta for two weeks', intent: 'transactional' },
+  // ── Longer stays ──────────────────────────────────────────────────────────
+  { slug: 'remote-work-rental-augusta-ga', seed: 'best place for remote workers to stay in Augusta', intent: 'transactional' },
+  { slug: 'monthly-furnished-rental-augusta-ga', seed: 'furnished monthly rental Augusta GA', intent: 'transactional' },
 
-  // ── Family & kid-friendly ─────────────────────────────────────────────────
-  { seed: 'Augusta Georgia family vacation guide', intent: 'informational' },
-  { seed: 'is Augusta GA a good family vacation destination', intent: 'informational' },
-  { seed: 'kid friendly things to do Augusta GA', intent: 'informational' },
-  { seed: 'family friendly Augusta GA', intent: 'informational' },
+  // ── Families ──────────────────────────────────────────────────────────────
+  { slug: 'which-augusta-ga-vacation-rentals-best-families-with-children', seed: 'which Augusta GA vacation rentals are best for families with children', intent: 'transactional' },
+  { slug: 'kid-friendly-things-to-do-augusta-ga', seed: 'kid friendly things to do Augusta GA', intent: 'informational' },
 
   // ── Activities & local guides ─────────────────────────────────────────────
-  { seed: 'things to do in Augusta GA', intent: 'informational' },
-  { seed: 'what to do in Augusta GA with family', intent: 'informational' },
-  { seed: 'what are the best things to do in Augusta GA on a weekend', intent: 'informational' },
-  { seed: 'Augusta GA outdoor activities', intent: 'informational' },
-  { seed: 'Savannah River kayaking Augusta GA', intent: 'informational' },
-  { seed: 'can you kayak the Savannah River in Augusta', intent: 'informational' },
-  { seed: 'Augusta GA fishing spots Savannah River', intent: 'informational' },
-  { seed: 'Riverwalk Augusta GA guide', intent: 'informational' },
-  { seed: 'best restaurants Augusta GA', intent: 'informational' },
-  { seed: 'Augusta GA nightlife and dining', intent: 'informational' },
-  { seed: 'Augusta GA events calendar', intent: 'informational' },
-  { seed: 'best time to visit Augusta GA', intent: 'informational' },
+  { slug: 'things-to-do-in-augusta-ga', seed: 'things to do in Augusta GA', intent: 'informational' },
+  { slug: 'augusta-ga-weekend-getaway', seed: 'Augusta GA weekend getaway itinerary', intent: 'transactional' },
+  { slug: 'augusta-ga-outdoor-activities', seed: 'Augusta GA outdoor activities', intent: 'informational' },
+  { slug: 'savannah-river-activities-augusta', seed: 'Savannah River activities Augusta', intent: 'informational' },
+  { slug: 'savannah-river-kayaking-augusta', seed: 'can you kayak the Savannah River in Augusta', intent: 'informational' },
+  { slug: 'augusta-ga-fishing-spots', seed: 'Augusta GA fishing spots Savannah River', intent: 'informational' },
+  { slug: 'riverwalk-augusta-ga-guide', seed: 'Riverwalk Augusta GA guide', intent: 'informational' },
+  { slug: 'augusta-ga-nightlife-and-dining', seed: 'Augusta GA nightlife and dining', intent: 'informational' },
+  { slug: 'augusta-ga-events-calendar', seed: 'Augusta GA events calendar', intent: 'informational' },
+  { slug: 'best-time-to-visit-augusta-ga', seed: 'best time to visit Augusta GA', intent: 'informational' },
+  { slug: 'augusta-ga-spring-travel-guide', seed: 'Augusta GA spring travel guide', intent: 'informational' },
+  { slug: 'historic-downtown-augusta-ga-guide', seed: 'historic downtown Augusta GA', intent: 'informational' },
+  { slug: 'what-is-augusta-ga-known-for', seed: 'what is Augusta GA known for', intent: 'informational' },
+  { slug: 'best-neighborhoods-augusta-ga', seed: 'best neighborhoods in Augusta GA near restaurants and attractions', intent: 'informational' },
+  { slug: 'south-carolina-day-trips-from-augusta', seed: 'South Carolina day trips from Augusta', intent: 'informational' },
+  { slug: 'scenic-drives-near-augusta-georgia', seed: 'scenic drives near Augusta Georgia', intent: 'informational' },
+  { slug: 'golf-courses-near-augusta-ga', seed: 'public golf courses near Augusta GA', intent: 'informational' },
+  { slug: 'augusta-ga-holiday-getaway', seed: 'Augusta GA Thanksgiving and Christmas getaway', intent: 'transactional' },
+  { slug: 'clarks-hill-lake-guide', seed: 'Clarks Hill Lake day trip from Augusta', intent: 'informational' },
+  { slug: 'aiken-sc-day-trip-from-augusta', seed: 'Aiken SC day trip from Augusta', intent: 'informational' },
 
-  // ── Niche occasions ───────────────────────────────────────────────────────
-  { seed: 'bachelorette party Augusta Georgia', intent: 'transactional' },
-  { seed: 'corporate retreat Augusta GA', intent: 'transactional' },
-  { seed: 'golf vacation Augusta Georgia', intent: 'transactional' },
-  { seed: 'pet friendly vacation rental Augusta GA', intent: 'transactional' },
-  { seed: 'Augusta GA weekend getaway', intent: 'transactional' },
-  { seed: 'South Carolina day trips from Augusta', intent: 'informational' },
-  { seed: 'scenic drives near Augusta Georgia', intent: 'informational' },
-  { seed: 'Augusta GA spring travel guide', intent: 'informational' },
-  { seed: 'historic downtown Augusta GA', intent: 'informational' },
-  { seed: 'what is Augusta GA known for', intent: 'informational' },
-
-  // ── AI search (ChatGPT / Gemini / Perplexity prompts) ────────────────────
-  { seed: 'what neighborhoods in Augusta GA are best for a vacation rental near restaurants and attractions', intent: 'informational' },
-  { seed: 'which Augusta GA vacation rentals are best for families with children', intent: 'transactional' },
-  { seed: 'where can I find pet friendly vacation rentals in Augusta GA', intent: 'transactional' },
-  { seed: 'what should I look for when choosing a vacation rental in Augusta GA', intent: 'informational' },
-  { seed: 'how do vacation rentals in Augusta GA compare with hotels', intent: 'informational' },
+  // ── Occasions ─────────────────────────────────────────────────────────────
+  { slug: 'bachelorette-party-augusta-georgia', seed: 'bachelorette party Augusta Georgia', intent: 'transactional' },
+  { slug: 'corporate-retreat-augusta-ga', seed: 'corporate retreat Augusta GA', intent: 'transactional' },
+  { slug: 'golf-trip-augusta-georgia', seed: 'golf trip Augusta Georgia for a group', intent: 'transactional' },
+  { slug: 'pet-friendly-vacation-rentals-augusta-ga', seed: 'pet friendly vacation rentals Augusta GA', intent: 'transactional' },
+  { slug: 'birthday-weekend-augusta-ga', seed: 'birthday weekend ideas Augusta GA for a group', intent: 'transactional' },
+  { slug: 'anniversary-getaway-augusta-ga', seed: 'romantic anniversary getaway Augusta GA', intent: 'transactional' },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -117,8 +110,34 @@ function todayDayOfYear() {
 }
 
 function pickTopic() {
-  const idx = todayDayOfYear() % TOPIC_POOL.length;
-  return TOPIC_POOL[idx];
+  const redirects = existsSync(REDIRECTS) ? JSON.parse(readFileSync(REDIRECTS, 'utf8')) : {};
+  const taken = s => existsSync(join(POSTS, `${s}.json`)) || s in redirects;
+  const start = todayDayOfYear() % TOPIC_POOL.length;
+  for (let i = 0; i < TOPIC_POOL.length; i++) {
+    const t = TOPIC_POOL[(start + i) % TOPIC_POOL.length];
+    if (!taken(t.slug)) return t;
+  }
+  return null;
+}
+
+// The Masters is played in early-to-mid April. After it, "the Masters" means next year's.
+function nextMastersYear() {
+  const now = new Date();
+  return now.getUTCMonth() > 3 || (now.getUTCMonth() === 3 && now.getUTCDate() > 15)
+    ? now.getUTCFullYear() + 1
+    : now.getUTCFullYear();
+}
+
+// Years in titles go stale and invite a rewrite every January. Strip them.
+function stripYear(s) {
+  return (s ?? '')
+    .replace(/\s*\(?\b20\d\d\b\)?/g, '')
+    .replace(/\s+([:|,?.!])/g, '$1')
+    .replace(/:\s*:/g, ':')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s:|,—-]+$/, '')
+    .replace(/\s+(in|for|of|by|from)$/i, '')
+    .trim();
 }
 
 function slugify(str) {
@@ -242,7 +261,7 @@ async function callDeepSeek(systemPrompt, userPrompt) {
 
 // ── Build the full article ────────────────────────────────────────────────────
 
-async function generatePost(topic, autocomplete, competitorData) {
+async function generatePost(topic, autocomplete, competitorData, existing) {
   const competitorSummary = competitorData
     .filter(Boolean)
     .map((c, i) => `
@@ -274,9 +293,15 @@ Every article must feel genuinely useful — not generic, not padded, not promot
 ALWAYS respond with valid JSON only. No markdown fences, no preamble.`;
 
   const userPrompt = `TODAY'S DATE: ${todayISO()} — the current year is ${new Date().getFullYear()}.
-Never reference a year earlier than this as if it were current. If you mention
-a year at all (titles, "best of" framing, hashtags, upcoming events), it must be
-${new Date().getFullYear()} or later. Prefer evergreen phrasing over a year.
+The next Masters Tournament is April ${nextMastersYear()}.
+YEARS: never put a year in the title, metaTitle, slug, headings or hashtags —
+these posts are evergreen. In body text, only mention a year when a date
+genuinely needs it, and never a year earlier than ${new Date().getFullYear()} as if
+it were current or upcoming.
+
+EXISTING GUIDES ON THIS SITE (do not repeat their angle; link to 2–3 that are
+genuinely relevant, using the exact path shown):
+${existing.map(p => `- /blog/${p.slug}/ — ${p.title}`).join('\n')}
 
 TARGET KEYWORD: "${topic.seed}"
 SEARCH INTENT: ${topic.intent}
@@ -289,17 +314,18 @@ TASK: Write a complete, SEO-optimised blog post that outranks all competitors.
 
 REQUIREMENTS:
 - Word count: 1,400–1,800 words
-- Primary keyword in first 100 words, H1, and meta title
+- Primary keyword in the first 100 words, the title and the meta title
 - Use autocomplete terms naturally throughout (LSI/related keywords)
 - CRITICAL — DIRECT ANSWER PARAGRAPH: The very first paragraph of the content (before any H2) must directly answer the article's core question in 2–3 clear, confident sentences. No fluff, no preamble. AI search engines (ChatGPT, Gemini, Perplexity) pull this as the featured answer. Example opener for a topic about best neighborhoods: "The best Augusta neighborhoods for a vacation rental near restaurants and attractions are Olde Town, the Riverwalk corridor, and the Augusta Common area. Each puts you within a 10-minute walk of the city's top dining and entertainment, while keeping you close to the Savannah River waterfront."
-- Structure: compelling H1, direct-answer intro paragraph, 5–8 H2 sections, mix of H3 sub-sections, numbered/bullet lists
+- Structure: the page renders "title" as the H1, so the content must NOT contain an <h1> or repeat the title; start with the direct-answer intro paragraph, then 5–8 H2 sections, mix of H3 sub-sections, numbered/bullet lists
 - REQUIRED — FAQ SECTION: The final H2 must be titled "Frequently Asked Questions" and contain exactly 4 questions and answers. Each question must be in an <h3> tag and the answer in a <p> tag directly below it. Questions must be phrased exactly as a person would type them into Google or ask ChatGPT. Base them on the autocomplete suggestions and the article's topic.
 - Include specific Augusta local details (street names, real venues, Riverwalk, Augusta National, etc.)
 - REQUIRED: Include a dedicated H2 section titled something like "Where to Stay in Augusta" or "Best Place to Stay Near [topic]" (match the topic naturally). This section MUST:
   * Position KJ Augusta Rentals as the superior choice over downtown Augusta hotels and generic short-term rentals
   * Name specific competitors' weaknesses (hotel parking nightmares during Masters, shared Airbnb spaces, no waterfront access, platform fees) without naming them
   * Highlight KJ's specific advantages: private 3-acre waterfront, no other guests on-site, saltwater pool, kayaks, direct river access, back-road to Augusta National
-  * Link naturally to /stays/entire-river-house for groups, /stays/upstairs-river-house for smaller groups, /stays/river-suite for couples
+  * Link naturally to /stays/entire-river-house/ for groups, /stays/upstairs-river-house/ for smaller groups, /stays/river-suite/ for couples
+  * For any Masters-related topic, also link to /masters/ (the Masters week booking page)
   * End with a direct, confident call to action: "Check availability and book direct at kjaugustarentals.com — no platform fees, you pay the owner directly."
 - Weave 1–2 additional natural mentions of KJ Augusta Rentals into other relevant sections (e.g. if writing about kayaking, mention the 6 included kayaks; if writing about Masters Week, mention the back-road tip and proximity)
 - Internal links should feel like genuine editorial recommendations, not ads
@@ -376,6 +402,16 @@ OUTPUT — respond with this exact JSON structure:
   const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/,'').trim();
   const post = JSON.parse(cleaned);
 
+  // The URL belongs to the topic, not the model, so a topic can only ever have one post.
+  post.slug = topic.slug;
+  post.title = stripYear(post.title);
+  post.metaTitle = stripYear(post.metaTitle);
+  if (post.schema) post.schema.headline = post.title;
+  post.content = (post.content ?? '')
+    .replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>\s*/, '')
+    .replace(/<(\/?)h1(\s|>)/g, '<$1h2$2');
+  if (post.social?.hashtags) post.social.hashtags = post.social.hashtags.filter(h => !/20\d\d/.test(h));
+
   // Fix schema URL placeholder
   if (post.schema?.mainEntityOfPage) {
     post.schema.mainEntityOfPage['@id'] =
@@ -392,7 +428,11 @@ OUTPUT — respond with this exact JSON structure:
 
 async function main() {
   const topic = pickTopic();
-  console.log(`📝 Today's topic: "${topic.seed}"`);
+  if (!topic) {
+    console.error('❌ Every topic in TOPIC_POOL already has a post. Add new topics to scripts/generate-blog-post.mjs.');
+    process.exit(1);
+  }
+  console.log(`📝 Today's topic: "${topic.seed}" → /blog/${topic.slug}/`);
 
   // Check if we already published something today
   const existingIndex = JSON.parse(readFileSync(INDEX, 'utf8'));
@@ -416,7 +456,7 @@ async function main() {
   analysed.forEach(c => console.log(`   - ${c.url} (~${c.wordCount} words)`));
 
   console.log('🤖 Generating post with DeepSeek…');
-  const post = await generatePost(topic, autocomplete, competitorData);
+  const post = await generatePost(topic, autocomplete, competitorData, existingIndex);
   console.log(`   Title: ${post.title}`);
   console.log(`   Slug:  ${post.slug}`);
 
@@ -436,7 +476,10 @@ async function main() {
     keywords:       post.keywords,
     readingMinutes: post.readingMinutes,
   };
-  existingIndex.unshift(summary);
+  const deduped = existingIndex.filter(p => p.slug !== summary.slug);
+  deduped.unshift(summary);
+  existingIndex.length = 0;
+  existingIndex.push(...deduped);
   writeFileSync(INDEX, JSON.stringify(existingIndex, null, 2), 'utf8');
   console.log(`📋 Index updated (${existingIndex.length} total posts)`);
 

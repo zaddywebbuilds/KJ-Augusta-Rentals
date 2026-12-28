@@ -65,8 +65,17 @@ export default function BlogPostPage() {
       .then((index: PostSummary[]) => {
         setRelated(index.filter(p => p.slug !== slug).slice(0, 3));
       })
-      .catch(err => {
-        if (err.message === 'not found') setNotFound(true);
+      .catch(async err => {
+        if (err.message !== 'not found') return;
+        // A post merged into another one: send in-app visitors to where it went.
+        const redirects: Record<string, string> = await fetch('/posts/redirects.json')
+          .then(r => (r.ok ? r.json() : {}))
+          .catch(() => ({}));
+        if (redirects[slug]) {
+          navigate(`/blog/${redirects[slug]}/`, { replace: true });
+          return;
+        }
+        setNotFound(true);
       })
       .finally(() => setLoading(false));
   }, [slug]);
