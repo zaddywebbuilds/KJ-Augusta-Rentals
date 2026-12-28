@@ -26,12 +26,18 @@ export default function PageMeta({
   jsonLd?: Record<string, unknown>;
 }) {
   useEffect(() => {
+    // GitHub Pages serves each prerendered route as a folder and 301s
+    // "/masters" to "/masters/", so the canonical has to carry the trailing
+    // slash too. Otherwise the canonical points at a redirect and Google
+    // splits the page across both URLs.
+    const url = SITE + (path === '/' ? '/' : path.replace(/\/?$/, '/'));
+
     document.title = title;
 
     setMeta('name', 'description', description);
     setMeta('property', 'og:title', title);
     setMeta('property', 'og:description', description);
-    setMeta('property', 'og:url', SITE + path);
+    setMeta('property', 'og:url', url);
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
 
@@ -41,7 +47,7 @@ export default function PageMeta({
       setMeta('name', 'twitter:image', abs);
     }
 
-    setCanonical(SITE + path);
+    setCanonical(url);
 
     if (!jsonLd) return;
     const tag = document.createElement('script');

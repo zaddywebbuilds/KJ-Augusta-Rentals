@@ -32,7 +32,7 @@ export default function BlogPage() {
     '@type': 'Blog',
     name: 'KJ Augusta Rentals — Travel Guide & Local Tips',
     description: 'Your insider guide to Augusta, GA — from Masters Week planning to Savannah River adventures.',
-    url: 'https://kjaugustarentals.com/blog',
+    url: 'https://kjaugustarentals.com/blog/',
     publisher: {
       '@type': 'LocalBusiness',
       name: 'KJ Augusta Rentals',

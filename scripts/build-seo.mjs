@@ -8,6 +8,7 @@
  * Run: node scripts/build-seo.mjs  (wired into `npm run build`)
  */
 import { writeFile, readFile } from 'node:fs/promises';
+import { loadPosts } from './blog-posts.mjs';
 
 const SITE = 'https://kjaugustarentals.com';
 const today = new Date().toISOString().slice(0, 10);
@@ -32,17 +33,28 @@ if (stays.length < 3) {
 
 const slugs = stays.map(s => s.slug);
 
+const posts = await loadPosts();
+
+// Paths carry the trailing slash GitHub Pages redirects to, so every <loc> is
+// the URL that answers 200 and matches the page's canonical.
 const routes = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
-  { path: '/masters', priority: '0.9', changefreq: 'monthly' },
-  ...slugs.map(s => ({ path: `/stays/${s}`, priority: '0.9', changefreq: 'weekly' })),
+  { path: '/masters/', priority: '0.9', changefreq: 'monthly' },
+  ...slugs.map(s => ({ path: `/stays/${s}/`, priority: '0.9', changefreq: 'weekly' })),
+  { path: '/blog/', priority: '0.7', changefreq: 'daily', lastmod: posts[0]?.publishedAt },
+  ...posts.map(p => ({
+    path: `/blog/${p.slug}/`,
+    priority: '0.6',
+    changefreq: 'monthly',
+    lastmod: p.updatedAt || p.publishedAt,
+  })),
 ];
 
 const urls = routes
   .map(
     r => `  <url>
     <loc>${SITE}${r.path}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${r.lastmod || today}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`
@@ -76,7 +88,7 @@ const accommodationJson = stays
   .map(s => `{
           "@type": "Accommodation",
           "name": ${JSON.stringify(s.name)},
-          "url": "${SITE}/stays/${s.slug}",
+          "url": "${SITE}/stays/${s.slug}/",
           "numberOfBedrooms": ${s.bedrooms},
           "numberOfBathroomsTotal": ${s.bathrooms},
           "occupancy": {"@type": "QuantitativeValue", "maxValue": ${s.guests}}
